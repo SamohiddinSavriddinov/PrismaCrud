@@ -34,3 +34,16 @@ model Students {
   @@map("students")
 }
 
+
+model Course {
+  id        Int    @id @default(autoincrement())
+  name      String
+  price     Int
+  level     String
+  teacherId Int    @map("teacher_id")
+
+  @@map("courses")
+}
+
+
+
