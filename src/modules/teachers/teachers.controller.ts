@@ -1,34 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { TeachersService } from './teachers.service.js';
-import { CreateTeacherDto } from './dto/create-teacher.dto.js';
-import { UpdateTeacherDto } from './dto/update-teacher.dto.js';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+} from "@nestjs/common";
+import { TeachersService } from "./teachers.service.js";
+import { CreateTeacherDto } from "./dto/create-teacher.dto.js";
+import { UpdateTeacherDto } from "./dto/update-teacher.dto.js";
 
-@Controller('teachers')
+@Controller("teachers")
 export class TeachersController {
   constructor(private readonly teachersService: TeachersService) {}
 
   @Post()
-  create(@Body() createTeacherDto: CreateTeacherDto) {
-    return this.teachersService.create(createTeacherDto);
+  createTeacher(@Body() payloud: CreateTeacherDto) {
+    return this.teachersService.createTeacher(payloud);
   }
 
   @Get()
-  findAll() {
-    return this.teachersService.findAll();
+  getAllTeachers() {
+    return this.teachersService.getAllTeachers();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.teachersService.findOne(+id);
+  @Get(":teacherId")
+  getOneTeacher(@Param("teacherId", ParseIntPipe) teacherId: number) {
+    return this.teachersService.getOneTeacher(teacherId);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTeacherDto: UpdateTeacherDto) {
-    return this.teachersService.update(+id, updateTeacherDto);
+  @Patch(":teacherId")
+  updateTeacher(
+    @Param("teacherId", ParseIntPipe) teacherId: number,
+    @Body() data: UpdateTeacherDto,
+  ) {
+    return this.teachersService.updateTeacher(teacherId, data);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.teachersService.remove(+id);
+  @Delete(":teacherId")
+  remove(@Param("teacherId", ParseIntPipe) teacherId: number) {
+    return this.teachersService.deleteUser(teacherId);
   }
 }

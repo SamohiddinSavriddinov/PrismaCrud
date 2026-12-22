@@ -1,26 +1,86 @@
-import { Injectable } from '@nestjs/common';
-import { CreateTeacherDto } from './dto/create-teacher.dto.js';
-import { UpdateTeacherDto } from './dto/update-teacher.dto.js';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { CreateTeacherDto } from "./dto/create-teacher.dto.js";
+import { UpdateTeacherDto } from "./dto/update-teacher.dto.js";
+import { PrismaService } from "../../core/database/prisma.service.js";
 
 @Injectable()
 export class TeachersService {
-  create(createTeacherDto: CreateTeacherDto) {
-    return 'This action adds a new teacher';
+  constructor(private prisma: PrismaService) {}
+
+  async createTeacher(payloud: CreateTeacherDto) {
+    await this.prisma.teacher.create({
+      data: payloud,
+    });
+
+    return {
+      success: true,
+      message: "Teacher created",
+    };
   }
 
-  findAll() {
-    return `This action returns all teachers`;
+  async getAllTeachers() {
+    let teachers = await this.prisma.teacher.findMany({
+      select: {
+        id: true,
+        fullname: true,
+        age: true,
+      },
+    });
+
+    return {
+      success: true,
+      data: teachers,
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} teacher`;
+  async getOneTeacher(teacherId: number) {
+    let existTeacher = await this.prisma.teacher.findUnique({
+      where: {
+        id: teacherId,
+      },
+    });
+
+    if (!existTeacher) {
+      throw new NotFoundException("Teacher not found");
+    }
+    let teacher = await this.prisma.teacher.findFirst({
+      where: {
+        id: teacherId,
+      },
+      select: {
+        id: true,
+        fullname: true,
+        age: true,
+      },
+    });
+
+    return {
+      success: true,
+      data: teacher,
+    };
   }
 
-  update(id: number, updateTeacherDto: UpdateTeacherDto) {
-    return `This action updates a #${id} teacher`;
+  async deleteUser(teacherId: number) {
+    await this.prisma.teacher.delete({
+      where: { id: teacherId },
+    });
+
+    return {
+      success: true,
+      message: "User deleted",
+    };
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} teacher`;
+  async updateTeacher(teacherId: number, data: UpdateTeacherDto) {
+    await this.prisma.teacher.update({
+      where: { id: teacherId },
+      data: data,
+    });
+    return {
+      success: true,
+      message: "Teacher updated",
+    };
   }
+
+
 }
